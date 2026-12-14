@@ -12,6 +12,18 @@ test("clean strips control characters and collapses whitespace", () => {
   assert.equal(clean("a\x1b]0;evil\x07b\t\n c\x9b"), "a ]0;evil b c");
 });
 
+test("clean drops invisible format characters but keeps ZWNJ and ZWJ", () => {
+  assert.equal(clean("\u200b\u2060fix\u202e the\u2066 refund\u200b"), "fix the refund");
+  assert.equal(clean("fix\u200bthe"), "fixthe");
+  assert.equal(clean("👩\u200d💻 deploy"), "👩\u200d💻 deploy");
+  assert.equal(clean("می\u200cخواهم"), "می\u200cخواهم");
+});
+
+test("labelFrom ignores a first line of invisible format characters", () => {
+  assert.equal(labelFrom("\u200b\u2060\nfix the refund rounding test"), "fix the refund rounding test");
+  assert.equal(labelFrom("\u200b\nfix the refund rounding test", 0), "fix the refund rounding test");
+});
+
 test("shorten counts visible characters, not UTF-16 units", () => {
   assert.equal(shorten("🟩🟩🟩🟩", 4), "🟩🟩🟩🟩");
   assert.equal(shorten("🟩🟩🟩🟩🟩", 4), "🟩🟩🟩…");
