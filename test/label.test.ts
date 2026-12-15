@@ -17,10 +17,20 @@ test("clean drops invisible format characters but keeps ZWNJ and ZWJ", () => {
   assert.equal(clean("fix\u200bthe"), "fixthe");
   assert.equal(clean("👩\u200d💻 deploy"), "👩\u200d💻 deploy");
   assert.equal(clean("می\u200cخواهم"), "می\u200cخواهم");
+  assert.equal(clean("\u202efix"), "fix");
+  assert.equal(clean("fi\u200bx"), "fix");
+});
+
+test("clean keeps emoji tag sequences but drops stray tag characters", () => {
+  const england = "\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}";
+  assert.equal(clean(`${england} deploy`), `${england} deploy`);
+  assert.equal(clean("fix\u{E0068}\u{E0069} the test"), "fix the test");
+  assert.equal(clean("\u{1F3F4}\u{E0067}\u{E0062} unterminated"), "\u{1F3F4} unterminated");
 });
 
 test("labelFrom ignores a first line of invisible format characters", () => {
   assert.equal(labelFrom("\u200b\u2060\nfix the refund rounding test"), "fix the refund rounding test");
+  assert.equal(labelFrom("\u2066\u2069\nfix the refund rounding test"), "fix the refund rounding test");
   assert.equal(labelFrom("\u200b\nfix the refund rounding test", 0), "fix the refund rounding test");
 });
 
